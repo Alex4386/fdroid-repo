@@ -1,0 +1,12 @@
+# The descriptions, icon and screenshots come from inaba's apps/android/fastlane at the newest release's tag,
+# copied in by the publish workflow.
+Categories:
+  - Development
+  - Internet
+License: MIT
+AuthorName: Alex4386
+WebSite: https://github.com/Alex4386/inaba
+SourceCode: https://github.com/Alex4386/inaba/tree/main/apps/android
+IssueTracker: https://github.com/Alex4386/inaba/issues
+Changelog: https://github.com/Alex4386/inaba/releases
+AutoName: Inaba Yoke

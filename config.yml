@@ -1,0 +1,15 @@
+# fdroidserver's settings for https://fdroid.alex4386.me/repo. The keystore and its password are not here:
+# the publish workflow writes keystore.p12 from the FDROID_KEYSTORE secret and passes the password in the environment.
+repo_url: https://fdroid.alex4386.me/repo
+repo_name: Alex4386
+repo_description: >-
+  Apps by Alex4386, built and signed from their public sources on GitHub: Inaba Yoke, the app for inaba.
+repo_icon: icon.png
+# The newest three of each app stay in the repo; older ones leave it.
+archive_older: 3
+
+repo_keyalias: fdroid-repo
+keystore: keystore.p12
+keystorepass: {env: FDROID_KEYSTORE_PASS}
+keypass: {env: FDROID_KEYSTORE_PASS}
+keydname: CN=fdroid.alex4386.me

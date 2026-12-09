@@ -1,0 +1,85 @@
+# Builds the repository from the APKs signed and attached to Alex4386/inaba's releases (inaba-yoke-<tag>.apk), and
+# publishes it on GitHub Pages at https://fdroid.alex4386.me. No APK is kept in this repository's history: each run
+# takes the newest three releases' again. Hourly, it only republishes when the releases with an APK changed.
+name: Publish
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Take the newest APKs
+        id: apks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p repo
+          : > apks.txt
+          for tag in $(gh release list -R Alex4386/inaba --limit 30 --exclude-drafts --json tagName -q '.[].tagName'); do
+            if gh release download "$tag" -R Alex4386/inaba -p 'inaba-yoke-*.apk' -D repo; then
+              echo "$tag" >> apks.txt
+              [ "$(wc -l < apks.txt)" -ge 3 ] && break
+            fi
+          done
+          echo "newest=$(head -n 1 apks.txt)" >> "$GITHUB_OUTPUT"
+          # Nothing new since the last publish: an hourly run stops here.
+          if [ "${{ github.event_name }}" = schedule ] && curl -fsS https://fdroid.alex4386.me/apks.txt 2>/dev/null | cmp -s - apks.txt; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Take the newest release's store listing
+        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        run: |
+          git clone --quiet --depth 1 --branch "${{ steps.apks.outputs.newest }}" --filter=blob:none --sparse https://github.com/Alex4386/inaba.git /tmp/inaba
+          git -C /tmp/inaba sparse-checkout set apps/android/fastlane
+          mkdir -p metadata/me.alex4386.inaba.yoke
+          cp -R /tmp/inaba/apps/android/fastlane/metadata/android/. metadata/me.alex4386.inaba.yoke/
+
+      - uses: actions/setup-python@v7
+        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        with:
+          python-version: "3.13"
+
+      - name: Index and sign
+        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        env:
+          FDROID_KEYSTORE: ${{ secrets.FDROID_KEYSTORE }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+        run: |
+          pip install --quiet fdroidserver==2.4.6
+          echo "$FDROID_KEYSTORE" | base64 -d > keystore.p12
+          chmod 600 config.yml keystore.p12
+          fdroid update
+          rm keystore.p12
+          mkdir -p _site
+          cp -R site/. _site/
+          cp -R repo _site/repo
+          cp repo/index.png _site/repo-qr.png
+          cp apks.txt _site/apks.txt
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        with:
+          path: _site
+
+      - id: deploy
+        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        uses: actions/deploy-pages@v5
