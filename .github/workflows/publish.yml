@@ -1,6 +1,8 @@
 # Builds the repository from the APKs signed and attached to Alex4386/inaba's releases (inaba-yoke-<tag>.apk), and
 # publishes it on GitHub Pages at https://fdroid.alex4386.me. No APK is kept in this repository's history: each run
 # takes the newest three releases' again. Hourly, it only republishes when the releases with an APK changed.
+# With no APK released yet it still publishes: the site and a signed repository with no app in it, so the
+# address the README gives is there, and adding it shows the app once a release carries one.
 name: Publish
 
 on:
@@ -54,12 +56,12 @@ jobs:
           cp -R /tmp/inaba/apps/android/fastlane/metadata/android/. metadata/me.alex4386.inaba.yoke/
 
       - uses: actions/setup-python@v7
-        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        if: steps.apks.outputs.same != 'true'
         with:
           python-version: "3.13"
 
       - name: Index and sign
-        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        if: steps.apks.outputs.same != 'true'
         env:
           FDROID_KEYSTORE: ${{ secrets.FDROID_KEYSTORE }}
           FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
@@ -76,10 +78,10 @@ jobs:
           cp apks.txt _site/apks.txt
 
       - uses: actions/upload-pages-artifact@v5
-        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        if: steps.apks.outputs.same != 'true'
         with:
           path: _site
 
       - id: deploy
-        if: steps.apks.outputs.newest != '' && steps.apks.outputs.same != 'true'
+        if: steps.apks.outputs.same != 'true'
         uses: actions/deploy-pages@v5
