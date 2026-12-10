@@ -1,4 +1,6 @@
-# fdroid-repo
+<p align="center">
+  <img src=".github/banner.expanded.svg" alt="fdroid-repo: F-Droid repository for apps by Alex4386, built and signed from public sources" width="1280" />
+</p>
 
 The F-Droid repository at <https://fdroid.alex4386.me>: apps by Alex4386, built and signed from their public sources.
 
