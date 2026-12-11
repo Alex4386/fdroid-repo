@@ -14,6 +14,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # deploy-pages finds the site through the Actions artifacts API.
+  actions: read
 
 concurrency:
   group: pages
@@ -22,9 +24,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      same: ${{ steps.apks.outputs.same }}
     steps:
       - uses: actions/checkout@v4
 
@@ -82,6 +83,15 @@ jobs:
         with:
           path: _site
 
+  # In a job of its own, as GitHub's starter workflows do: deployed in the job that uploaded it, the site was not yet
+  # found ("No artifacts named github-pages"), every run from 2026-12-10 on.
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.same != 'true'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: steps.apks.outputs.same != 'true'
         uses: actions/deploy-pages@v5
