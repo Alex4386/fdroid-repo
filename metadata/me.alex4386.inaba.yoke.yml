@@ -10,3 +10,12 @@ SourceCode: https://github.com/Alex4386/inaba/tree/main/apps/android
 IssueTracker: https://github.com/Alex4386/inaba/issues
 Changelog: https://github.com/Alex4386/inaba/releases
 AutoName: Inaba Yoke
+# The agents it can drive include LLM providers' (Claude Code, Codex, Gemini…), and their services, which are not free
+# software. It needs none of them: an agent that is free software works as well.
+AntiFeatures:
+  NonFreeNet:
+    en-US: It can be run with agents that work through LLM providers' services, which are not free software.
+    ko: 자유 소프트웨어가 아닌 LLM 프로바이더의 서비스를 쓰는 에이전트를 활용하여 운용할 수 있습니다.
+  NonFreeAdd:
+    en-US: It can be run with coding agents that are not free software, such as Claude Code.
+    ko: Claude Code 등 자유 소프트웨어가 아닌 에이전트를 활용하여 운용할 수 있습니다.
